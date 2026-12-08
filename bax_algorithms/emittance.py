@@ -870,7 +870,8 @@ class PathwiseMinimizeEmittance(EmittanceAlgorithm, PathwiseOptimization):
                 [
                     sample_func(best_meas_scan_inputs)
                     for sample_func in sample_functions_list
-                ], dim=-1
+                ],
+                dim=-1,
             )
             best_result = self.perform_virtual_measurement(
                 sample_functions_list, best_meas_scan_inputs[:, :1, :], bounds
