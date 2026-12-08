@@ -711,7 +711,7 @@ class EmittanceAlgorithm(Algorithm):
         x = self.get_meas_scan_inputs(
             x_tuning, bounds, tkwargs
         )  # result shape n_tuning_configs*n_steps x ndim
-        bss = self.evaluate_virtual_observables(model, x, n_samples)
+        bss = self.evaluate_virtual_observables(model, x, n_samples).pow(2)
 
         # package inputs for emittance calculation
 
@@ -866,12 +866,13 @@ class PathwiseMinimizeEmittance(EmittanceAlgorithm, PathwiseOptimization):
             best_meas_scan_inputs = self.get_meas_scan_inputs(
                 best_tuning_inputs, bounds
             )
-            best_meas_scan_outputs = torch.vstack(
+            best_meas_scan_outputs = torch.stack(
                 [
                     sample_func(best_meas_scan_inputs)
                     for sample_func in sample_functions_list
-                ]
-            ).T.unsqueeze(0)
+                ],
+                dim=-1,
+            )
             best_result = self.perform_virtual_measurement(
                 sample_functions_list, best_meas_scan_inputs[:, :1, :], bounds
             )
